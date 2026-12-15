@@ -197,6 +197,7 @@ function renderRecipe(r) {
   const wants = whoWants(r.id);
   const done = (checks[r.id] && checks[r.id].i) || {};
   const nx = nextOf(r);
+  const haveT = have.map(term);
   const store_ = r.keeps ? ["Keeps", r.keeps] : ["Freezes", r.freeze];
   el.className = `view c-${r.cat}`;
   el.innerHTML = `
@@ -222,7 +223,7 @@ function renderRecipe(r) {
     <div class="r-grid">
       <details class="acc" open>
         <summary><span>Ingredients<span class="n">${r.ing.length}</span></span>${CHEV}</summary>
-        <ul class="ing">${r.ing.map((t, i) => `<li><label><input type="checkbox" data-i="${i}"${done[i] ? " checked" : ""}><span>${esc(t)}</span></label></li>`).join("")}</ul>
+        <ul class="ing">${r.ing.map((t, i) => `<li><label><input type="checkbox" data-i="${i}"${done[i] ? " checked" : ""}><span>${esc(t)}${haveT.some((h) => hitLine(h, t)) ? ` <em class="oh">have it</em>` : ""}</span></label></li>`).join("")}</ul>
         <button type="button" class="clear" id="clear-checks"${Object.keys(done).length ? "" : " hidden"}>Clear checks</button>
       </details>
       <div>
@@ -252,6 +253,142 @@ function renderRecipe(r) {
   });
 }
 
+/* ---------------- use it up ----------------
+   have: labels of ingredients on hand. A label from PANTRY uses its word list;
+   anything typed in by hand matches as a whole word (plural or not).            */
+const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const TERMS = {};
+for (const [, list] of PANTRY) for (const [label, any, not = []] of list) {
+  TERMS[label] = { label, re: new RegExp(`(^|[^a-z])(${any.join("|")})(?![a-z])`), not };
+}
+function term(label) {
+  if (TERMS[label]) return TERMS[label];
+  const w = escRe(fold(label).trim()).replace(/(es|s)$/, "");
+  return { label, re: new RegExp(`(^|[^a-z])${w}(e?s)?(?![a-z])`), not: [] };
+}
+const hitLine = (t, line) => { const f = fold(line); return t.re.test(f) && !t.not.some((n) => f.includes(n)); };
+const usesTerm = (r, t) => r.ing.some((l) => hitLine(t, l));
+// how many recipes use each listed ingredient; ones no recipe uses are left off the picker
+const COUNTS = Object.fromEntries(Object.values(TERMS).map((t) => [t.label, R.filter((r) => usesTerm(r, t)).length]));
+
+let have = store.get("cb-have", []);
+let useFilter = "", showAllUses = false;
+const saveHave = () => store.set("cb-have", have);
+function toggleHave(label) {
+  have = have.includes(label) ? have.filter((x) => x !== label) : [...have, label];
+  showAllUses = false; saveHave(); renderUseParts(); renderUseCta();
+}
+
+function useResults() {
+  const terms = have.map(term);
+  return R.map((r) => ({ r, got: terms.filter((t) => usesTerm(r, t)).map((t) => t.label) }))
+    .filter((x) => x.got.length)
+    .sort((a, b) => b.got.length - a.got.length || mins(a.r.time) - mins(b.r.time));
+}
+
+function claudePrompt() {
+  const list = have.join(", ").toLowerCase();
+  return `We have these ingredients to use up before they go to waste: ${list}. ` +
+    `Can you suggest a recipe for 2 people (leftovers are welcome) that uses as many of them as possible? ` +
+    `We cook mostly with an Instant Pot and the oven, and we live in Denver at about 5,300 ft. ` +
+    `We like dinners with plenty of protein and vegetables and a bright finish. ` +
+    `Please include ingredient amounts, numbered steps, and how long it keeps.`;
+}
+
+function renderUseCta() {
+  const el = $("#use-cta"); if (!el) return;
+  const n = have.length ? useResults().length : 0;
+  el.querySelector(".s").textContent = have.length
+    ? `${have.length} ingredient${have.length === 1 ? "" : "s"} picked · ${n} recipe${n === 1 ? "" : "s"} use${n === 1 ? "s" : ""} them`
+    : "Pick what's in the fridge and find a recipe for it";
+}
+
+function renderUse() {
+  const el = $("#use");
+  el.className = "view";
+  el.innerHTML = `<div class="bar"><div class="wrap bar-in"><button type="button" class="back" data-back>${BACK}All recipes</button></div></div>
+    <div class="wrap use-body">
+      <h1 class="list-h">Use it up</h1>
+      <p class="use-lede">Tap what you have that needs using. Recipes that use the most of it come first.</p>
+      <label class="field">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input type="search" id="use-q" placeholder="Find or add an ingredient" aria-label="Find or add an ingredient" autocomplete="off" enterkeyhint="done">
+      </label>
+      <div id="use-picked"></div>
+      <div id="use-results"></div>
+      <div id="use-groups"></div>
+    </div>`;
+  const q = $("#use-q");
+  q.addEventListener("input", () => { useFilter = q.value.trim(); renderUseGroups(); });
+  q.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    const v = q.value.trim(); if (!v) { q.blur(); return; }
+    const exact = Object.keys(TERMS).find((l) => COUNTS[l] && fold(l) === fold(v));
+    const first = el.querySelector("#use-groups .chip:not([aria-pressed=true])");
+    const label = exact || (first && fold(first.dataset.l).includes(fold(v)) ? first.dataset.l : v.replace(/^./, (c) => c.toUpperCase()));
+    if (!have.includes(label)) toggleHave(label);
+    q.value = ""; useFilter = ""; renderUseGroups(); q.blur();
+  });
+  el.addEventListener("click", (e) => {
+    const c = e.target.closest("[data-l]"); if (c) { toggleHave(c.dataset.l); return; }
+    if (e.target.closest("#use-more")) { showAllUses = true; renderUseParts(); return; }
+    if (e.target.closest("#use-clear")) { have = []; saveHave(); renderUseParts(); renderUseCta(); return; }
+    if (e.target.closest("#ask-claude")) { window.open("https://claude.ai/new?q=" + encodeURIComponent(claudePrompt()), "_blank", "noopener"); return; }
+    const cp = e.target.closest("#copy-prompt");
+    if (cp) {
+      const done = () => { cp.textContent = "Copied"; setTimeout(() => (cp.textContent = "Copy prompt"), 1800); };
+      if (navigator.clipboard) navigator.clipboard.writeText(claudePrompt()).then(done, () => {});
+    }
+  });
+  renderUseParts();
+}
+
+function renderUseParts() {
+  if ($("#use").hidden && !location.hash.startsWith("#/use")) return;
+  const picked = $("#use-picked"), res = $("#use-results");
+  if (!picked) return;
+  picked.innerHTML = have.length ? `<div class="picked">
+      ${have.map((l) => `<button type="button" class="chip on" data-l="${esc(l)}" aria-label="Remove ${esc(l)}">${esc(l)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>`).join("")}
+      <button type="button" class="clear" id="use-clear">Clear all</button>
+    </div>` : "";
+  if (!have.length) { res.innerHTML = ""; renderUseGroups(); return; }
+  const hits = useResults();
+  const top = hits.length ? hits[0].got.length : 0;
+  res.innerHTML = `<section class="sec use-sec">
+      <div class="sec-head"><h2>${hits.length ? `${hits.length} recipe${hits.length === 1 ? "" : "s"}` : "No recipes yet"}</h2></div>
+      ${hits.length ? `<div class="uses">${hits.slice(0, showAllUses ? hits.length : 6).map(({ r, got }) => `
+        <a class="use-r c-${r.cat}" href="#/r/${r.id}">
+          <span class="nm">${esc(r.name)}</span>
+          <span class="got">${got.map((g) => `<span>${esc(g)}</span>`).join("")}${have.length > 1 && got.length === have.length ? `<b>Uses all ${have.length}</b>` : ""}</span>
+          <span class="mt">${esc(CATS[r.cat].label)} · ${esc(r.time)}</span>
+        </a>`).join("")}</div>${hits.length > 6 && !showAllUses ? `<button type="button" class="btn ghost more" id="use-more">Show all ${hits.length}</button>` : ""}` : `<p class="empty">Nothing in the cookbook uses ${have.length === 1 ? "that" : "those"} yet. Ask Claude for something new.</p>`}
+      <div class="ask">
+        <h3>Want something new?</h3>
+        <p>Ask Claude for a recipe built around ${esc(have.length === 1 ? have[0].toLowerCase() : have.slice(0, -1).join(", ").toLowerCase() + " and " + have[have.length - 1].toLowerCase())}.${top && top < have.length ? " Nothing here uses all of them." : ""}</p>
+        <div class="sheet-actions">
+          <button type="button" class="btn" id="ask-claude">Ask Claude</button>
+          <button type="button" class="btn ghost" id="copy-prompt">Copy prompt</button>
+        </div>
+      </div>
+    </section>`;
+  renderUseGroups();
+}
+
+function renderUseGroups() {
+  const box = $("#use-groups"); if (!box) return;
+  const f = fold(useFilter);
+  let html = "";
+  for (const [group, list] of PANTRY) {
+    const items = list.map(([l]) => l).filter((l) => COUNTS[l] && (!f || fold(l).includes(f)));
+    if (!items.length) continue;
+    html += `<section class="grp"><h2>${esc(group)}</h2><div class="chips">${items.map((l) =>
+      `<button type="button" class="chip" data-l="${esc(l)}" aria-pressed="${have.includes(l)}">${esc(l)}<span class="ct">${COUNTS[l]}</span></button>`).join("")}</div></section>`;
+  }
+  if (f && !html) html = `<p class="empty">Not in the list. Press return to add “${esc(useFilter)}” anyway.</p>`;
+  box.innerHTML = html;
+}
+
 /* ---------------- routing ---------------- */
 const stack = [location.hash.replace(/^#\/?/, "")];   // in-app history, so Back only uses history.back() when it stays in the app
 const scrolls = {};
@@ -261,16 +398,17 @@ function route() {
   const h = location.hash.replace(/^#\/?/, "");
   const [kind, arg] = h.split("/");
   scrolls[current] = window.scrollY;
-  const views = { home: $("#home"), list: $("#list"), recipe: $("#recipe") };
+  const views = { home: $("#home"), list: $("#list"), recipe: $("#recipe"), use: $("#use") };
   let show = "home";
   if (kind === "r" && byId[arg]) { renderRecipe(byId[arg]); show = "recipe"; }
   else if (kind === "c" && CATS[arg]) { renderList(arg); show = "list"; }
   else if (kind === "want") { renderList("want"); show = "list"; }
+  else if (kind === "use") { renderUse(); show = "use"; }
   for (const [k, v] of Object.entries(views)) {
     v.hidden = k !== show;
     v.classList.toggle("enter", k === show && show !== "home");
   }
-  document.title = show === "recipe" ? `${byId[arg].name} · Cookbook` : "Cookbook · Fall & Winter";
+  document.title = show === "recipe" ? `${byId[arg].name} · Cookbook` : show === "use" ? "Use it up · Cookbook" : "Cookbook · Fall & Winter";
   current = h;
   window.scrollTo(0, show === "home" ? (scrolls[""] || 0) : 0);
 }
@@ -343,6 +481,7 @@ dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
 
 /* ---------------- start ---------------- */
 renderHome();
+renderUseCta();
 route();
 sync();
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") sync(); });

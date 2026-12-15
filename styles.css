@@ -182,3 +182,40 @@ dialog::backdrop{background:rgba(24,25,27,.4)}
   .r-grid .acc{border-bottom:0}
   .hero h1{max-width:20ch}
 }
+
+/* ---------- use it up ---------- */
+.use-cta{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:420px;margin-top:14px;padding:14px 18px;border-radius:18px;background:#F3EEE4;color:var(--ink);text-decoration:none;transition:transform .15s ease}
+.use-cta:active{transform:scale(.98)}
+.use-cta .t{display:block;font:400 25px/1.05 var(--serif)}
+.use-cta .s{display:block;font-size:13.5px;color:var(--muted);margin-top:3px}
+.use-cta svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+.use-body{padding-bottom:calc(var(--bot) + 40px)}
+.use-lede{margin:-8px 0 16px;color:var(--muted);font-size:15px;max-width:52ch}
+.picked{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.picked .clear{padding:6px 4px;color:var(--ink)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border:1px solid var(--line-2);border-radius:999px;background:#FFF;font-size:14.5px;font-weight:500;cursor:pointer;transition:background .12s,color .12s,border-color .12s}
+.chip .ct{font-size:12px;color:var(--muted);font-weight:500}
+.chip[aria-pressed="true"],.chip.on{background:var(--ink);border-color:var(--ink);color:#FFF}
+.chip[aria-pressed="true"] .ct{color:rgba(255,255,255,.7)}
+.chip svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;margin-right:-4px}
+.grp{margin-top:26px}
+.grp h2{margin:0 0 10px;font:400 26px var(--serif)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+
+.use-sec{margin-top:22px}
+.uses{display:grid;gap:8px}
+@media (min-width:700px){.uses{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.use-r{display:block;padding:13px 16px 14px;border-radius:14px;background:#F6F6F7;border-left:6px solid var(--c);color:var(--ink);text-decoration:none}
+.use-r:active{transform:scale(.99)}
+.use-r .nm{display:block;font:400 22px/1.1 var(--serif)}
+.use-r .got{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.use-r .got span{font-size:12px;font-weight:600;color:#FFF;background:var(--c);padding:3px 9px;border-radius:999px}
+.use-r .got b{font-size:12px;font-weight:700;color:var(--c);padding:3px 2px}
+.use-r .mt{display:block;font-size:13px;color:var(--muted);margin-top:7px}
+.ask{margin-top:16px;padding:16px 18px 18px;border-radius:18px;border:1px solid var(--line-2)}
+.ask h3{margin:0;font:400 25px var(--serif)}
+.ask p{margin:6px 0 0;font-size:15px;color:var(--muted)}
+
+.oh{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--c);border:1px solid currentColor;border-radius:999px;padding:1px 7px;white-space:nowrap;vertical-align:1px}
+.more{display:block;width:100%;margin-top:10px;height:46px;font-size:15px}

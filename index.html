@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cookbook · Fall &amp; Winter</title>
-<meta name="description" content="47 Instant Pot and oven recipes for fall and winter.">
+<meta name="description" content="69 Instant Pot and oven recipes for fall and winter.">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -26,7 +26,7 @@
     <header class="mast">
       <div>
         <h1>Fall &amp; Winter</h1>
-        <p class="sub">47 Instant Pot recipes for cold nights</p>
+        <p class="sub">69 recipes for cold nights</p>
       </div>
       <div class="mast-actions">
         <button type="button" class="round" id="search-btn" aria-label="Search" aria-expanded="false">
@@ -50,6 +50,11 @@
       <button type="button" data-t="35" aria-pressed="false">≤ 35 min</button>
       <button type="button" data-t="60" aria-pressed="false">≤ 1 hr</button>
     </div>
+
+    <a class="use-cta" id="use-cta" href="#/use">
+      <span><span class="t">Use it up</span><span class="s">Pick what's in the fridge and find a recipe for it</span></span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
   </div>
 
   <div id="home-body"></div>
@@ -65,6 +70,9 @@
 
 <!-- LIST (a category, or everything you both want to try) -->
 <section id="list" class="view" hidden></section>
+
+<!-- USE IT UP (pick ingredients on hand, find recipes that use them) -->
+<section id="use" class="view" hidden></section>
 
 <!-- RECIPE -->
 <article id="recipe" class="view" hidden></article>
