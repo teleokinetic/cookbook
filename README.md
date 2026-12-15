@@ -1,7 +1,7 @@
 # Cookbook — Fall & Winter
 
 47 Instant Pot and oven recipes for cold nights: soups, Italian sausage,
-stews and bowls, curries, noodle soups, and roasted salads.
+flatbreads, stews and bowls, curries, noodle soups, and roasted salads.
 
 **Open it:** <https://teleokinetic.github.io/cookbook/>
 

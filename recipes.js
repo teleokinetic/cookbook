@@ -3,12 +3,13 @@
 const CATS = {
   soup:   {label:"Soups"},
   sausage:{label:"Italian sausage"},
+  flatbread:{label:"Flatbreads"},
   stew:   {label:"Stews & bowls"},
   curry:  {label:"Curries"},
   noodle: {label:"Noodle soups"},
   salad:  {label:"Roasted salads"}
 };
-const ORDER = ["soup","sausage","stew","curry","noodle","salad"];
+const ORDER = ["soup","sausage","flatbread","stew","curry","noodle","salad"];
 
 const BASICS = [
   ["Deglaze after sautéing.","Add a splash of broth and scrape up every browned bit before sealing. This prevents the Burn notice."],
@@ -192,14 +193,15 @@ const R = [
  steps:["Microwave the potatoes, covered, with a splash of water for 5 min until just tender. Drain and pat dry.","Heat the oil in a large oven-safe skillet (cast iron is ideal) over medium-high. Add the potatoes in one layer with half the salt and let them brown before flipping, about 10 min total. Set aside.","Brown the sausage in the same pan, breaking it into crumbles, 5–6 min.","Add the onion and pepper and cook 4–5 min until soft. Stir in the garlic, paprika, the rest of the salt, and the pepper for 1 min.","Return the potatoes, stir, and lower the heat to medium-low. Make 4 wells and crack an egg into each.","Sprinkle the cheese over the top, cover, and cook about 5 min, until the whites are set and the yolks are still runny.","Finish with the herbs and a crack of pepper. Serve from the skillet with toast and hot sauce."],
  tip:"Dice the potatoes, onion, and pepper the night before. Keep the potatoes covered in water in the fridge so they don't brown."},
 
-{id:"sausage-flatbread",cat:"sausage",name:"Spicy sausage & broccolini flatbread",time:"35 min",protein:"Sausage + mozzarella",freeze:"Best fresh",
+/* ---------- FLATBREADS ---------- */
+{id:"sausage-flatbread",cat:"flatbread",name:"Spicy sausage & broccolini flatbread",time:"35 min",protein:"Sausage + mozzarella",freeze:"Best fresh",
  blurb:"A white flatbread pizza with garlic-chili oil, charred broccolini, and melty mozzarella. Serves 2.",
  p:"Oven 475°F · 10 min",
  ing:["2 naan or flatbreads","8 oz Italian sausage (hot or mild), casings removed","1 bunch broccolini (about 6 oz), trimmed and cut in 2-inch pieces","3 tbsp olive oil, divided","3 garlic cloves, minced","1 tsp Calabrian chili paste (or ½ tsp red pepper flakes)","¼ tsp salt","1½ cups shredded low-moisture mozzarella","¼ cup grated Parmesan","Honey and a lemon wedge to finish (optional)"],
  steps:["Heat the oven to 475°F with a sheet pan or pizza stone inside, about 15 min.","Warm 2 tbsp of the oil with the garlic over low heat until fragrant and barely golden, about 3 min. Off the heat, stir in the chili paste.","Preheat a cast-iron skillet over medium-high. Brown the sausage, breaking it into small crumbles, 7–8 min. It makes its own fat, so no oil is needed. Set it aside and leave the fat in the pan.","Add the broccolini, the last 1 tbsp oil, and the salt. Cook 3–4 min, tossing now and then, until bright green with some charred spots. Keep a little crunch; it finishes in the oven.","Brush the garlic-chili oil over the flatbreads to the edges. Top with the mozzarella, sausage, broccolini, and Parmesan.","Slide them onto the hot pan and bake 8–12 min, until the cheese bubbles and the edges are crisp.","Drizzle with a little honey and squeeze lemon over the broccolini. Slice and serve hot."],
  tip:"No pizza sauce here; the garlic oil is the base. To get the sausage out of its casing, slit each link lengthwise and peel it off. Can't find Calabrian chili? Look in the Italian aisle near the jarred peppers, or use red pepper flakes warmed in the oil."},
 
-{id:"fig-prosciutto-flatbread",cat:"sausage",name:"Fig & prosciutto flatbread",time:"25 min",protein:"Prosciutto + mozzarella",freeze:"Best fresh",
+{id:"fig-prosciutto-flatbread",cat:"flatbread",name:"Fig & prosciutto flatbread",time:"25 min",protein:"Prosciutto + mozzarella",freeze:"Best fresh",
  blurb:"Charcuterie-board flavors on a flatbread: sweet fig jam, melty mozzarella, silky prosciutto, and peppery arugula with balsamic. Serves 2.",
  p:"Oven 425°F · 10 min",
  ing:["1 large flatbread or naan","1 tbsp olive oil, plus a splash for the arugula","3 tbsp fig jam","1 cup shredded mozzarella","1 oz goat cheese, crumbled (optional)","3 oz prosciutto, torn","1 cup arugula","1 tsp lemon juice","2 tbsp shaved or grated Parmesan","1 tbsp balsamic glaze","1 tsp honey (optional)","Black pepper and flaky salt"],
